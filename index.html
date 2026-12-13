@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudySpace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="brand"><i class="logo"></i>Study<span>Space</span></h1>
+            <p id="class-count" class="counter"></p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="controls">
+            <details class="card" open>
+                <summary>Agregar clase</summary>
+                <form id="add-class-form">
+                    <label for="course-name">Curso</label>
+                    <input type="text" id="course-name" list="course-list" required placeholder="Nombre del curso">
+                    <datalist id="course-list"></datalist>
+                    <div class="row">
+                        <div>
+                            <label for="class-number">N.° de clase</label>
+                            <input type="number" id="class-number" min="1" required>
+                        </div>
+                        <div>
+                            <label for="class-title">Título</label>
+                            <input type="text" id="class-title" required placeholder="Título de la clase">
+                        </div>
+                    </div>
+                    <label for="youtube-link">Enlace de YouTube</label>
+                    <input type="url" id="youtube-link" required placeholder="https://www.youtube.com/watch?v=...">
+                    <button type="submit" class="btn-primary">Guardar clase</button>
+                </form>
+            </details>
+
+            <div id="tabs-container" class="tabs"></div>
+            <div id="class-list-container" class="class-list"></div>
+        </section>
+
+        <section class="viewer">
+            <div id="player-container" class="video-container">
+                <div class="video-placeholder">
+                    <span class="play-icon"></span>
+                    <p>Selecciona una clase para reproducir</p>
+                </div>
+            </div>
+            <div class="card now">
+                <h2 id="display-title">Ninguna clase seleccionada</h2>
+                <p id="display-course"></p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
