@@ -17,6 +17,7 @@ const INITIAL_CLASSES = [
     }
 ];
 
+let memoryClasses = null;
 let currentCourse = null;
 let currentClassId = null;
 
@@ -36,9 +37,11 @@ const PLACEHOLDER = `
     </div>`;
 
 const getYouTubeId = (url) => {
+    const cleanUrl = String(url || '').trim();
     const regExp = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([\w-]{11})(?![\w-])/;
-    const match = String(url).match(regExp);
-    return match ? match[1] : null;
+    const match = cleanUrl.match(regExp);
+    if (match) return match[1];
+    return /^[\w-]{11}$/.test(cleanUrl) ? cleanUrl : null;
 };
 
 const getEmbedUrl = (url) => {
@@ -46,22 +49,55 @@ const getEmbedUrl = (url) => {
     return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : null;
 };
 
-const getClasses = () => {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === null) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_CLASSES));
-        return [...INITIAL_CLASSES];
-    }
+const readStorage = () => {
     try {
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
+        return localStorage.getItem(STORAGE_KEY);
     } catch {
-        return [];
+        return null;
     }
 };
 
+const writeStorage = (value) => {
+    try {
+        localStorage.setItem(STORAGE_KEY, value);
+        return true;
+    } catch {
+        return false;
+    }
+};
+
+const getClasses = () => {
+    if (Array.isArray(memoryClasses)) {
+        return [...memoryClasses];
+    }
+
+    const raw = readStorage();
+    if (raw === null) {
+        memoryClasses = [...INITIAL_CLASSES];
+        writeStorage(JSON.stringify(memoryClasses));
+        return [...memoryClasses];
+    }
+
+    try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+            memoryClasses = parsed;
+            return [...memoryClasses];
+        }
+    } catch {
+        // Si el JSON estaba corrupto, se reinicia de forma segura
+    }
+
+    memoryClasses = [];
+    return [];
+};
+
 const saveClasses = (classes) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(classes));
+    memoryClasses = [...classes];
+    const ok = writeStorage(JSON.stringify(memoryClasses));
+    if (!ok) {
+        console.warn('No se pudo escribir en localStorage; los datos se mantienen en memoria durante esta sesión.');
+    }
 };
 
 const addClass = ({ course, number, title, url }) => {
@@ -83,7 +119,7 @@ const deleteClass = (id) => {
 };
 
 const getCourses = () =>
-    [...new Set(getClasses().map((c) => c.course))].sort();
+    [...new Set(getClasses().map((c) => c.course))].sort((a, b) => a.localeCompare(b, 'es'));
 
 const handleAddClass = (e) => {
     e.preventDefault();
@@ -93,11 +129,11 @@ const handleAddClass = (e) => {
     const url = $('youtube-link').value.trim();
 
     if (!course || !title || Number.isNaN(number) || number < 1) {
-        alert('Completa el curso, número de clase válido y título.');
+        alert('Completa el curso, un número de clase mayor a 0 y el título.');
         return;
     }
     if (!getEmbedUrl(url)) {
-        alert('Por favor, ingresa un enlace de YouTube válido.');
+        alert('Ingresa un enlace o ID válido de YouTube.');
         return;
     }
 
